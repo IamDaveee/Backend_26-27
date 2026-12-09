@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in | WrenchDesk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <section class="auth-visual">
+      <a class="brand brand-light" href="login.html">
+        <span class="brand-mark"><i class="fa-symbol">W</i></span>
+        <span>Wrench<span class="brand-accent">Desk</span></span>
+      </a>
+      <div class="auth-visual-content">
+        <span class="eyebrow eyebrow-light">WORKSHOP MANAGEMENT</span>
+        <h1>Keep every repair<br>moving forward.</h1>
+        <p>One place for bookings, vehicles and workshop operations.</p>
+        <div class="visual-stats">
+          <div><strong>01</strong><span>Appointments</span></div>
+          <div><strong>02</strong><span>Mechanics</span></div>
+          <div><strong>03</strong><span>Service history</span></div>
+        </div>
+      </div>
+      <div class="auth-visual-footer">A clearer view of your workshop day.</div>
+    </section>
+
+    <section class="auth-form-panel">
+      <div class="mobile-brand">
+        <span class="brand-mark">W</span><strong>Wrench<span class="brand-accent">Desk</span></strong>
+      </div>
+      <div class="auth-form-wrap">
+        <span class="eyebrow">WELCOME BACK</span>
+        <h2>Sign in to your account</h2>
+        <p class="muted">Enter your credentials to continue to the workshop portal.</p>
+
+        <form id="loginForm" class="form-stack">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="username" required>
+          <div class="label-row">
+            <label for="password">Password</label>
+          </div>
+          <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+          <div id="loginMessage" class="form-message" role="status" aria-live="polite"></div>
+          <button class="btn btn-primary btn-full" type="submit" id="loginButton">
+            <span>Sign in</span><span aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <div class="auth-note">
+          <span class="note-icon">i</span>
+          <p>Customers and workshop staff use the same sign-in page. Your account role determines which view opens.</p>
+        </div>
+        <p class="auth-bottom">Need access? Contact your workshop administrator.</p>
+      </div>
+    </section>
+  </main>
+  <script src="js/login.js"></script>
+</body>
+</html>

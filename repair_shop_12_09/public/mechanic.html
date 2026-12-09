@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workshop dashboard | WrenchDesk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="app-page" data-required-role="mechanic">
+  <aside class="sidebar">
+    <a class="brand" href="mechanic.html"><span class="brand-mark">W</span><span>Wrench<span class="brand-accent">Desk</span></span></a>
+    <div class="sidebar-label">WORKSPACE</div>
+    <nav class="side-nav">
+      <a class="side-link active" href="mechanic.html"><span class="nav-icon">▦</span> Overview</a>
+      <a class="side-link" href="#appointments"><span class="nav-icon">▤</span> My repairs</a>
+      <a class="side-link" href="#completed"><span class="nav-icon">✓</span> Recently completed</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-help">
+        <span class="help-icon">?</span>
+        <strong>Need a hand?</strong>
+        <p>Contact your workshop administrator for account or scheduling help.</p>
+      </div>
+      <button class="side-logout" data-logout>↪ <span>Sign out</span></button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <div class="breadcrumb">Workspace <span>/</span> Overview</div>
+        <h1>Mechanic dashboard</h1>
+      </div>
+      <div class="topbar-user">
+        <div class="user-avatar" id="userAvatar">M</div>
+        <div class="user-meta"><strong id="userName">Mechanic</strong><span>Workshop team</span></div>
+        <button class="icon-button" aria-label="Sign out" data-logout>↪</button>
+      </div>
+    </header>
+
+    <section class="welcome-row">
+      <div>
+        <span class="eyebrow">YOUR WORKSHOP, AT A GLANCE</span>
+        <h2 id="greeting">Good morning.</h2>
+        <p class="muted">Here is your repair schedule and current workload.</p>
+      </div>
+      <button class="btn btn-secondary" id="refreshRepairs">↻ <span>Refresh</span></button>
+    </section>
+
+    <section class="stats-grid">
+      <article class="stat-card"><div class="stat-top"><span>Today's repairs</span><span class="stat-icon blue">▦</span></div><strong id="statToday">—</strong><small>Scheduled for today</small></article>
+      <article class="stat-card"><div class="stat-top"><span>In progress</span><span class="stat-icon amber">◷</span></div><strong id="statProgress">—</strong><small>Currently being worked on</small></article>
+      <article class="stat-card"><div class="stat-top"><span>Waiting for parts</span><span class="stat-icon violet">◇</span></div><strong id="statWaiting">—</strong><small>Work temporarily paused</small></article>
+      <article class="stat-card"><div class="stat-top"><span>Completed · 14 days</span><span class="stat-icon green">✓</span></div><strong id="statCompleted">—</strong><small>Recently finished repairs</small></article>
+    </section>
+
+    <section class="content-card" id="appointments">
+      <div class="section-heading">
+        <div><h3>Today's schedule</h3><p class="muted">Repairs assigned to your account.</p></div>
+        <span class="live-label"><span></span> LIVE DATA</span>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap"><span>⌕</span><input id="repairSearch" type="search" placeholder="Search vehicle, VIN or customer..."></div>
+        <select id="statusFilter" aria-label="Filter by status">
+          <option value="all">All active statuses</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="in_progress">In progress</option>
+          <option value="waiting_for_parts">Waiting for parts</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>APPOINTMENT</th><th>VEHICLE</th><th>SERVICE</th><th>STATUS</th><th></th></tr></thead>
+          <tbody id="repairTableBody"><tr><td colspan="5" class="empty-cell">Loading your repairs...</td></tr></tbody>
+        </table>
+      </div>
+      <div class="table-footer"><span id="repairCount">Loading repairs</span><span>Times shown in your local timezone</span></div>
+    </section>
+
+    <section class="content-card completed-card" id="completed">
+      <div class="section-heading">
+        <div><h3>Recently completed</h3><p class="muted">Completed repairs remain visible here for 14 days.</p></div>
+        <span class="subtle-tag">LAST 14 DAYS</span>
+      </div>
+      <div id="completedList" class="completed-list"><div class="empty-state">Loading completed repairs...</div></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="repairModal" hidden>
+    <section class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header"><div><span class="eyebrow">REPAIR DETAILS</span><h2 id="modalTitle">Repair #—</h2></div><button class="icon-button" data-close-modal aria-label="Close">×</button></div>
+      <div id="repairDetails" class="modal-body"></div>
+      <form id="repairUpdateForm" class="modal-body form-stack">
+        <input type="hidden" id="modalRepairId">
+        <div class="form-grid">
+          <div><label for="diagnosis">Diagnosis</label><textarea id="diagnosis" rows="3" placeholder="Describe the fault found..."></textarea></div>
+          <div><label for="workPerformed">Work performed</label><textarea id="workPerformed" rows="3" placeholder="Describe the work completed..."></textarea></div>
+        </div>
+        <div>
+          <div class="label-row"><label>Replacement parts</label><button type="button" class="text-button" id="addPart">+ Add part</button></div>
+          <div id="partsContainer" class="parts-container"></div>
+        </div>
+        <div class="form-grid">
+          <div><label for="finalCost">Final cost (HUF)</label><input id="finalCost" type="number" min="0" step="1" placeholder="e.g. 24500"></div>
+          <div><label for="newStatus">Update status</label>
+            <select id="newStatus">
+              <option value="">Keep current status</option>
+              <option value="in_progress">In progress</option>
+              <option value="waiting_for_parts">Waiting for parts</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+        </div>
+        <div id="modalMessage" class="form-message" role="status"></div>
+        <div class="modal-actions"><button type="button" class="btn btn-secondary" data-close-modal>Cancel</button><button type="submit" class="btn btn-primary">Save repair update</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="js/mechanic.js"></script>
+</body>
+</html>

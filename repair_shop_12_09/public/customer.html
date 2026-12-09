@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book a service | WrenchDesk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="customer-page" data-required-role="customer">
+  <header class="customer-header">
+    <a class="brand" href="customer.html"><span class="brand-mark">W</span><span>Wrench<span class="brand-accent">Desk</span></span></a>
+    <nav class="customer-nav"><a class="active" href="#booking">Book a service</a><a href="#myBookings">My bookings</a></nav>
+    <div class="topbar-user"><div class="user-avatar" id="customerAvatar">C</div><div class="user-meta"><strong id="customerName">Customer</strong><span>Customer portal</span></div><button class="icon-button" data-logout aria-label="Sign out">↪</button></div>
+  </header>
+
+  <main class="customer-main">
+    <section class="customer-hero">
+      <div><span class="eyebrow eyebrow-light">WRENCHDESK SERVICE PORTAL</span><h1>Let's get your car<br><span>back in shape.</span></h1><p>Tell us what your vehicle needs. Our workshop team will review your request and confirm an appointment.</p></div>
+      <div class="hero-decoration"><div class="hero-ring"></div><div class="hero-car">✦</div><span>YOUR LOCAL<br>WORKSHOP</span></div>
+    </section>
+
+    <div class="customer-layout">
+      <section class="content-card booking-card" id="booking">
+        <div class="section-heading"><div><span class="eyebrow">NEW RESERVATION</span><h2>Book a workshop visit</h2><p class="muted">Complete the details below to request an appointment.</p></div><span class="step-count">01 — 03</span></div>
+        <form id="bookingForm" class="form-stack">
+          <div class="form-section-title"><span class="step-number">1</span><div><h3>Your contact details</h3><p>We will use these details to contact you about the booking.</p></div></div>
+          <div class="form-grid">
+            <div><label for="fullName">Full name</label><input id="fullName" name="fullName" required maxlength="100" placeholder="Your full name"></div>
+            <div><label for="phone">Phone number</label><input id="phone" name="phone" required maxlength="30" placeholder="+36 30 123 4567"></div>
+          </div>
+          <div><label for="customerEmail">Email address</label><input id="customerEmail" name="email" type="email" required maxlength="150" placeholder="you@example.com"></div>
+
+          <div class="form-divider"></div>
+          <div class="form-section-title"><span class="step-number">2</span><div><h3>Your vehicle</h3><p>Select a saved vehicle or enter a new one.</p></div></div>
+          <div id="savedVehicleWrap" hidden><label for="savedVehicle">Choose one of your vehicles</label><select id="savedVehicle"><option value="">Enter a new vehicle instead</option></select></div>
+          <div id="vehicleFields" class="form-stack">
+            <div class="form-grid">
+              <div><label for="brand">Make</label><input id="brand" required maxlength="50" placeholder="e.g. BMW"></div>
+              <div><label for="model">Model</label><input id="model" required maxlength="70" placeholder="e.g. 320d E90"></div>
+              <div><label for="year">Year</label><input id="year" type="number" min="1886" max="2100" placeholder="e.g. 2006"></div>
+              <div><label for="mileage">Current mileage (km)</label><input id="mileage" type="number" min="0" placeholder="e.g. 248500"></div>
+            </div>
+            <div class="form-grid">
+              <div><label for="vin">VIN / chassis number</label><input id="vin" minlength="17" maxlength="17" placeholder="17-character VIN"></div>
+              <div><label for="registration">Registration number</label><input id="registration" maxlength="15" placeholder="e.g. ABC-123"></div>
+            </div>
+            <div><label for="engineType">Engine</label><input id="engineType" maxlength="60" placeholder="e.g. 2.0 Diesel"></div>
+          </div>
+
+          <div class="form-divider"></div>
+          <div class="form-section-title"><span class="step-number">3</span><div><h3>What does your car need?</h3><p>Choose the service category that best matches the issue.</p></div></div>
+          <div class="service-options" id="serviceOptions">
+            <label class="service-option"><input type="radio" name="serviceCategory" value="engine" required><span class="service-option-icon">⚙</span><strong>Engine</strong><small>Engine faults, leaks, oil service</small></label>
+            <label class="service-option"><input type="radio" name="serviceCategory" value="electronics"><span class="service-option-icon">ϟ</span><strong>Electronics</strong><small>Sensors, wiring, electrical faults</small></label>
+            <label class="service-option"><input type="radio" name="serviceCategory" value="diagnostics"><span class="service-option-icon">⌕</span><strong>Diagnostics</strong><small>Warning lights, fault codes</small></label>
+            <label class="service-option"><input type="radio" name="serviceCategory" value="general_service"><span class="service-option-icon">✳</span><strong>General service</strong><small>Oil, filters, routine maintenance</small></label>
+            <label class="service-option"><input type="radio" name="serviceCategory" value="brakes"><span class="service-option-icon">◉</span><strong>Brakes</strong><small>Pads, discs, braking issues</small></label>
+            <label class="service-option"><input type="radio" name="serviceCategory" value="suspension"><span class="service-option-icon">⌁</span><strong>Suspension</strong><small>Steering, shocks, unusual noises</small></label>
+          </div>
+          <div class="form-grid">
+            <div><label for="requestedDate">Preferred date</label><input id="requestedDate" type="date" required></div>
+            <div><label for="requestedTime">Preferred time</label><select id="requestedTime" required><option value="">Choose a time</option><option>08:00</option><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option></select></div>
+          </div>
+          <div><label for="description">Describe the problem</label><textarea id="description" rows="4" required placeholder="When did the problem start? What noises, warning lights or symptoms have you noticed?"></textarea></div>
+          <div class="booking-notice"><span>i</span><p><strong>This is a reservation request, not a confirmed appointment.</strong><br>The workshop will review your request and contact you to confirm the date and time.</p></div>
+          <div id="bookingMessage" class="form-message" role="status" aria-live="polite"></div>
+          <button class="btn btn-primary btn-large" type="submit" id="bookingSubmit">Send reservation request <span>→</span></button>
+        </form>
+      </section>
+
+      <aside class="customer-aside">
+        <section class="aside-card process-card"><span class="eyebrow">HOW IT WORKS</span><h3>Three simple steps</h3><div class="process-step"><span>1</span><div><strong>Send your request</strong><p>Tell us about your car and the service you need.</p></div></div><div class="process-step"><span>2</span><div><strong>We review it</strong><p>Our team checks availability and assigns a mechanic.</p></div></div><div class="process-step"><span>3</span><div><strong>Appointment confirmed</strong><p>We contact you with the confirmed appointment details.</p></div></div></section>
+        <section class="aside-card contact-card"><span class="contact-icon">✆</span><h3>Need help?</h3><p>Have questions before booking? Contact the workshop directly.</p><a href="mailto:service@repairshop.example">service@repairshop.example</a></section>
+      </aside>
+    </div>
+
+    <section class="content-card my-bookings" id="myBookings">
+      <div class="section-heading"><div><h2>Your reservations</h2><p class="muted">Track the status of your workshop requests.</p></div><button class="btn btn-secondary btn-small" id="refreshBookings">↻ Refresh</button></div>
+      <div id="customerBookings" class="booking-list"><div class="empty-state">Loading your reservations...</div></div>
+    </section>
+    <footer class="customer-footer">© <span id="currentYear"></span> WrenchDesk · Workshop management made clearer.</footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="js/customer.js"></script>
+</body>
+</html>

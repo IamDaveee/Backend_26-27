@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administration | WrenchDesk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="app-page" data-required-role="admin">
+  <aside class="sidebar">
+    <a class="brand" href="admin.html"><span class="brand-mark">W</span><span>Wrench<span class="brand-accent">Desk</span></span></a>
+    <div class="sidebar-label">WORKSPACE</div>
+    <nav class="side-nav">
+      <a class="side-link active" href="admin.html"><span class="nav-icon">▦</span> Repair requests</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-help">
+        <span class="help-icon">?</span>
+        <strong>Workshop administration</strong>
+        <p>Review new requests, assign a mechanic and confirm an appointment.</p>
+      </div>
+      <button class="side-logout" data-logout>↪ <span>Sign out</span></button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <div class="breadcrumb">Workspace <span>/</span> Administration</div>
+        <h1>Repair requests</h1>
+      </div>
+      <div class="topbar-user">
+        <div class="user-avatar" id="userAvatar">A</div>
+        <div class="user-meta"><strong id="userName">Administrator</strong><span>Workshop administrator</span></div>
+        <button class="icon-button" aria-label="Sign out" data-logout>↪</button>
+      </div>
+    </header>
+
+    <section class="welcome-row">
+      <div>
+        <span class="eyebrow">WORKSHOP MANAGEMENT</span>
+        <h2>Pending reservations</h2>
+        <p class="muted">Review each customer request, assign a mechanic and approve it.</p>
+      </div>
+      <button class="btn btn-secondary" id="refreshRequests">↻ <span>Refresh</span></button>
+    </section>
+
+    <section class="stats-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+      <article class="stat-card">
+        <div class="stat-top"><span>Waiting for approval</span><span class="stat-icon amber">◷</span></div>
+        <strong id="pendingCount">—</strong><small>Customer repair requests</small>
+      </article>
+      <article class="stat-card">
+        <div class="stat-top"><span>Available mechanics</span><span class="stat-icon blue">♙</span></div>
+        <strong id="mechanicCount">—</strong><small>Active mechanic accounts</small>
+      </article>
+    </section>
+
+
+    <section class="content-card">
+      <div class="section-heading">
+        <div>
+          <h3>Add a mechanic</h3>
+          <p class="muted">Create a mechanic account. They can sign in immediately after creation.</p>
+        </div>
+        <span class="subtle-tag">TEAM MANAGEMENT</span>
+      </div>
+
+      <form id="mechanicForm" class="form-stack admin-mechanic-form">
+        <div class="form-grid">
+          <div>
+            <label for="mechanicFullName">Full name</label>
+            <input id="mechanicFullName" name="full_name" type="text"
+              maxlength="100" placeholder="e.g. John Smith" required>
+          </div>
+          <div>
+            <label for="mechanicEmail">Email address</label>
+            <input id="mechanicEmail" name="email" type="email"
+              maxlength="150" placeholder="mechanic@example.com" required>
+          </div>
+          <div>
+            <label for="mechanicPhone">Phone number</label>
+            <input id="mechanicPhone" name="phone" type="tel"
+              maxlength="30" placeholder="+36 30 123 4567">
+          </div>
+          <div>
+            <label for="mechanicPassword">Temporary password</label>
+            <input id="mechanicPassword" name="password" type="password"
+              minlength="8" autocomplete="new-password"
+              placeholder="At least 8 characters" required>
+          </div>
+        </div>
+        <div id="mechanicMessage" class="form-message" role="status"></div>
+        <div>
+          <button class="btn btn-primary" id="addMechanicButton" type="submit">
+            + Create mechanic account
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="content-card">
+      <div class="section-heading">
+        <div>
+          <h3>Mechanic team</h3>
+          <p class="muted">Active mechanic accounts available for repair assignment.</p>
+        </div>
+        <span class="subtle-tag" id="mechanicTeamCount">0 MECHANICS</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>NAME</th><th>EMAIL</th><th>ACCOUNT ID</th></tr></thead>
+          <tbody id="mechanicTableBody">
+            <tr><td colspan="3" class="empty-cell">Loading mechanics...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-card">
+      <div class="section-heading">
+        <div><h3>New repair requests</h3><p class="muted">Choose an available mechanic to accept a request.</p></div>
+        <span class="live-label"><span></span> LIVE DATA</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>REQUEST</th><th>CUSTOMER</th><th>VEHICLE</th><th>SERVICE</th><th>REQUESTED TIME</th><th>ASSIGNMENT</th><th>ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody id="requestTableBody">
+            <tr><td colspan="7" class="empty-cell">Loading requests...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <span id="requestCount">Loading requests</span>
+        <span>Approval assigns the repair and changes its status to Confirmed.</span>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="js/admin.js"></script>
+</body>
+</html>
