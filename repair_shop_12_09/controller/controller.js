@@ -10,7 +10,9 @@ const serviceCategories = [
     "other"
 ];
 
-const validId = value => Number.isInteger(Number(value)) && Number(value) > 0;
+function validId(value) {
+    return Number.isInteger(Number(value)) && Number(value) > 0;
+}
 
 exports.getFelhasznalok = async (req, res) => {
     try {

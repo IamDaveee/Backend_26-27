@@ -1,6 +1,5 @@
 const express = require("express");
 const controller = require("../controller/controller");
-
 const router = express.Router();
 
 // User endpoints.
@@ -29,5 +28,11 @@ router.get("/admin/mechanics", controller.getAdminMechanics);
 router.post("/admin/mechanics", controller.createMechanic);
 router.patch("/admin/repairs/:id/assign", controller.assignRepair);
 router.patch("/admin/repairs/:id/reject", controller.rejectRepair);
+
+router.get
+router.post
+router.put
+router.patch
+router.delete
 
 module.exports = router;
