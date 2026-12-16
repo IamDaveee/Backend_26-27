@@ -29,10 +29,4 @@ router.post("/admin/mechanics", controller.createMechanic);
 router.patch("/admin/repairs/:id/assign", controller.assignRepair);
 router.patch("/admin/repairs/:id/reject", controller.rejectRepair);
 
-router.get
-router.post
-router.put
-router.patch
-router.delete
-
 module.exports = router;
