@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f3ee">
+  <title>Parcel Office — Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Parcel Office home">
+        <span class="brand-mark">P</span>
+        <span><strong>parcel office</strong><small>OPERATIONS DESK</small></span>
+      </a>
+
+      <div class="side-label">WORKSPACE</div>
+      <nav class="navigation" aria-label="Main navigation">
+        <button class="nav-link active" data-view="overview"><span class="nav-icon">▦</span> Overview</button>
+        <button class="nav-link" data-view="shipments"><span class="nav-icon">↗</span> Shipments <span class="nav-count" id="shipmentNavCount">—</span></button>
+        <button class="nav-link" data-view="customers"><span class="nav-icon">♙</span> Customers</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="system-card">
+          <span class="system-dot"></span>
+          <div><strong>Local environment</strong><small id="connectionLabel">Checking API…</small></div>
+        </div>
+        <div class="sidebar-foot">PARCEL OFFICE <span>·</span> INTERNAL TOOL</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong id="breadcrumbCurrent">Overview</strong></div>
+        <div class="topbar-right">
+          <span class="today-label" id="todayLabel"></span>
+          <span class="avatar">OP</span>
+        </div>
+      </header>
+
+      <section class="view active" id="overviewView">
+        <div class="page-heading">
+          <div><div class="eyebrow">MONDAY MORNING, OPERATIONS</div><h1>Overview<span class="heading-period">.</span></h1><p class="page-description">A clear view of what is moving, waiting and arriving.</p></div>
+          <button class="button button-primary" id="overviewCreateButton"><span>＋</span> New shipment</button>
+        </div>
+
+        <div class="metric-grid">
+          <article class="metric-card"><div class="metric-top"><span>All shipments</span><span class="metric-symbol">↗</span></div><strong id="metricTotal">—</strong><small>Recorded in the system</small></article>
+          <article class="metric-card"><div class="metric-top"><span>In transit</span><span class="metric-symbol">⇢</span></div><strong id="metricTransit">—</strong><small>Currently on the road</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Delivered</span><span class="metric-symbol">✓</span></div><strong id="metricDelivered">—</strong><small>Successfully completed</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Needs attention</span><span class="metric-symbol">!</span></div><strong id="metricAttention">—</strong><small>Registered or processing</small></article>
+        </div>
+
+        <div class="section-heading"><div><div class="eyebrow">LATEST ACTIVITY</div><h2>Recent shipments</h2></div><button class="text-button" data-go="shipments">View all shipments <span>→</span></button></div>
+        <div class="panel table-panel">
+          <div class="table-wrap">
+            <table><thead><tr><th>TRACKING NUMBER</th><th>RECIPIENT / CUSTOMER</th><th>DESTINATION</th><th>STATUS</th><th>CREATED</th><th></th></tr></thead><tbody id="recentShipmentsBody"><tr><td colspan="6" class="empty-cell">Loading shipments…</td></tr></tbody></table>
+          </div>
+        </div>
+        <div class="overview-note"><span class="note-mark">i</span><span>Shipment counts are based on the records returned by your API. This is an internal operations view, not a customer tracking portal.</span></div>
+      </section>
+
+      <section class="view" id="shipmentsView">
+        <div class="page-heading">
+          <div><div class="eyebrow">PARCEL REGISTER</div><h1>Shipments<span class="heading-period">.</span></h1><p class="page-description">Search, review and update every parcel in the system.</p></div>
+          <button class="button button-primary" id="shipmentsCreateButton"><span>＋</span> New shipment</button>
+        </div>
+        <div class="toolbar">
+          <label class="search-box"><span>⌕</span><input id="shipmentSearch" type="search" placeholder="Search tracking number or destination…"></label>
+          <select id="statusFilter" aria-label="Filter by status"><option value="">All statuses</option><option value="registered">Registered</option><option value="processing">Processing</option><option value="in_transit">In transit</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select>
+          <button class="button button-quiet" id="refreshShipments">↻ Refresh</button>
+        </div>
+        <div class="panel table-panel">
+          <div class="table-wrap">
+            <table><thead><tr><th>TRACKING NUMBER</th><th>CUSTOMER</th><th>DESTINATION</th><th>STATUS</th><th>CREATED</th><th></th></tr></thead><tbody id="shipmentsBody"><tr><td colspan="6" class="empty-cell">Loading shipments…</td></tr></tbody></table>
+          </div>
+          <div class="table-footer"><span id="shipmentResultCount">—</span><span>Newest shipments first</span></div>
+        </div>
+      </section>
+
+      <section class="view" id="customersView">
+        <div class="page-heading">
+          <div><div class="eyebrow">ADDRESS BOOK</div><h1>Customers<span class="heading-period">.</span></h1><p class="page-description">People and businesses sending parcels through your network.</p></div>
+          <button class="button button-primary" id="newCustomerButton"><span>＋</span> Add customer</button>
+        </div>
+        <div class="toolbar">
+          <label class="search-box"><span>⌕</span><input id="customerSearch" type="search" placeholder="Search name or email…"></label>
+          <button class="button button-quiet" id="refreshCustomers">↻ Refresh</button>
+        </div>
+        <div class="customer-grid" id="customerGrid"><div class="panel empty-cell">Loading customers…</div></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <dialog class="modal" id="shipmentModal">
+    <form id="shipmentForm" class="modal-card">
+      <div class="modal-header"><div><div class="eyebrow">PARCEL REGISTER</div><h2>New shipment</h2></div><button type="button" class="icon-button" data-close="shipmentModal" aria-label="Close">×</button></div>
+      <p class="modal-intro">Create a parcel record. A tracking number and initial delivery event should be generated by the API.</p>
+      <label class="field-label" for="packageCustomer">Customer</label><select id="packageCustomer" required><option value="">Choose a customer</option></select>
+      <label class="field-label" for="packageDestination">Destination</label><input id="packageDestination" type="text" maxlength="255" placeholder="e.g. Budapest, Hungary" required>
+      <div class="form-actions"><button type="button" class="button button-quiet" data-close="shipmentModal">Cancel</button><button class="button button-primary" type="submit">Create shipment</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="customerModal">
+    <form id="customerForm" class="modal-card">
+      <div class="modal-header"><div><div class="eyebrow">ADDRESS BOOK</div><h2>Add customer</h2></div><button type="button" class="icon-button" data-close="customerModal" aria-label="Close">×</button></div>
+      <p class="modal-intro">Add the sender's contact details to the customer register.</p>
+      <label class="field-label" for="customerName">Full name</label><input id="customerName" type="text" maxlength="100" placeholder="Full name" required>
+      <label class="field-label" for="customerEmail">Email address</label><input id="customerEmail" type="email" maxlength="150" placeholder="name@example.com" required>
+      <label class="field-label" for="customerPhone">Phone <span class="optional">(optional)</span></label><input id="customerPhone" type="tel" maxlength="20" placeholder="+36…">
+      <div class="form-actions"><button type="button" class="button button-quiet" data-close="customerModal">Cancel</button><button class="button button-primary" type="submit">Save customer</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal modal-wide" id="detailModal">
+    <div class="modal-card detail-card">
+      <div class="modal-header"><div><div class="eyebrow">SHIPMENT RECORD</div><h2 id="detailTracking">Shipment details</h2></div><button type="button" class="icon-button" data-close="detailModal" aria-label="Close">×</button></div>
+      <div id="detailContent"><div class="empty-cell">Loading details…</div></div>
+    </div>
+  </dialog>
+
+  <script src="./js/app.js"></script>
+</body>
+</html>
