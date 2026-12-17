@@ -1,0 +1,480 @@
+WRENCHDESK – ELŐADÓI SZÖVEG Backend bemutató | Diáról diára
+
+Ez a dokumentum a WrenchDesk_backend_bemutato_HU.pptx 10 diájához
+készült. A szöveg egy természetes, szóban elmondható előadói változat.
+Nem szükséges szó szerint felolvasni: a fontos fogalmakat és a sorrendet
+érdemes megtartani.
+
+============================================================ 1. DIA –
+WrenchDesk: autószerviz-kezelő rendszer
+============================================================
+
+„A prezentációmban a WrenchDesk nevű autószerviz-kezelő rendszer
+backendjét és annak felépítését szeretném bemutatni.
+
+A rendszer célja, hogy egy autószerviz ügyintézését digitálisan kezelje.
+Az ügyfél fel tudja venni a járművét, javítási igényt tud beküldeni, és
+nyomon követheti annak állapotát. Az adminisztrátor kezeli a beérkező
+igényeket, jóváhagyja vagy elutasítja őket, és szerelőt rendel hozzájuk.
+A szerelő pedig megtekintheti a saját munkáit, rögzítheti a diagnózist,
+az elvégzett munkát, a felhasznált alkatrészeket és a javítás állapotát.
+
+A backend Node.js és Express alapokra épül, az adatokat pedig MySQL
+adatbázisban tárolja. A projekt egyik fontos szerkezeti eleme, hogy a
+kód külön fájlokba és rétegekbe van szétválasztva: külön kezeljük az
+útvonalakat, a HTTP-kérések feldolgozását és az adatbázis-műveleteket.
+
+A bemutató a GitHub repository repair_shop_12_09 mappájában található
+aktuális kód alapján készült.”
+
+Átvezetés: „Először nézzük meg, hogyan kapcsolódnak egymáshoz ezek a
+rétegek.”
+
+============================================================ 2. DIA –
+Hogyan épül fel a projekt?
+============================================================
+
+„A backend működését egy egyszerű folyamatként lehet elképzelni. A
+böngészőből érkezik egy kérés, ezt az Express alkalmazás fogadja, majd a
+megfelelő útvonalon keresztül eljut a Controllerhez. A Controller
+feldolgozza és ellenőrzi a kapott adatokat, ezután a Model segítségével
+elvégzi az adatbázis-műveletet.
+
+A folyamat első eleme tehát a kliens, vagyis a böngésző. A felhasználó a
+HTML-, CSS- és JavaScript-alapú felületen keresztül használja a
+rendszert.
+
+A következő elem az index.js. Ez indítja el az Express szervert,
+beállítja a middleware-eket, kiszolgálja a statikus frontend fájlokat,
+és regisztrálja az API útvonalakat.
+
+A Routes réteg határozza meg, hogy egy adott HTTP-metódushoz és URL-hez
+melyik Controller-függvény tartozik. Például egy POST kérés a javítás
+létrehozására a createRepair függvényhez kerül.
+
+A Controller ellenőrzi a kéréssel érkező adatokat, meghívja a megfelelő
+Model-függvényt, majd HTTP-választ küld vissza.
+
+A Model végzi az adatbázissal kapcsolatos feladatokat:
+SQL-lekérdezéseket futtat, adatokat kér le vagy módosít, és bizonyos
+esetekben tranzakciókat kezel.
+
+Végül az adatbázisban található a három központi tábla: users, vehicles
+és repairs. A válasz ugyanazon a logikai útvonalon jut vissza a
+böngészőhöz.
+
+Ezt a felosztást MVC-szerű architektúrának nevezzük. Nem teljesen
+klasszikus MVC, mert a View szerepét itt különálló statikus HTML-, CSS-
+és JavaScript-fájlok látják el.”
+
+Átvezetés: „Most nézzük meg konkrétan, melyik fájl melyik feladatért
+felel.”
+
+============================================================ 3. DIA –
+Projektstruktúra
+============================================================
+
+„A projekt fő backend fájljai külön mappákban találhatók.
+
+Az index.js a szerver belépési pontja. Itt hozzuk létre az Express
+alkalmazást, itt regisztráljuk a middleware-eket, és itt kapcsoljuk
+hozzá a routert.
+
+A routes/routes.js tartalmazza az API végpontokat. Itt adjuk meg
+például, hogy a POST /repairs útvonal a createRepair
+Controller-függvényt hívja meg. A Routes tehát összeköti az URL-t és a
+HTTP-metódust a megfelelő feldolgozó függvénnyel.
+
+A controller/controller.js felel a beérkező kérések feldolgozásáért.
+Kiolvassa a kérésből az adatokat, ellenőrzi azok helyességét, meghívja a
+Modelt, majd megfelelő HTTP-státuszkóddal és JSON-válasszal reagál.
+
+A model/model.js tartalmazza az adatbázis-elérést. Itt találhatók a
+MySQL-lekérdezések, a felhasználók jelszavainak bcrypt-alapú kezeléséhez
+szükséges műveletek, valamint a javítások státuszváltásait és
+tranzakcióit kezelő logika.
+
+A public mappában található a frontend. A login.html a bejelentkezési
+oldal, a customer.html az ügyfél felülete, a mechanic.html a szerelői
+felület, az admin.html pedig az adminisztrációs oldal. A CSS a
+megjelenésért, a JavaScript-fájlok pedig a kliensoldali működésért
+felelnek.
+
+Végül a package.json tartalmazza a projekt függőségeit és az indításhoz
+használt parancsokat, például az npm startot és az npm run devet.
+
+A legfontosabb, hogy ezek a fájlok nem véletlenszerűen vannak
+szétosztva: mindegyiknek külön felelőssége van. Ez átláthatóbbá teszi a
+programot és egyszerűsíti a hibakeresést.”
+
+Átvezetés: „A következő dián megnézzük, hogyan indul el a szerver, és
+mit állítunk be az index.js fájlban.”
+
+============================================================ 4. DIA – Az
+index.js a belépési pont
+============================================================
+
+„Az index.js indítja el az alkalmazást. Először betöltjük az Express és
+a CORS könyvtárat, valamint a saját routes fájlunkat. Ezután létrehozzuk
+az Express alkalmazás példányát.
+
+A következő sorokban middleware-eket állítunk be. A middleware olyan
+függvény, amely a beérkező kérés és a válasz feldolgozása között fut le.
+
+A cors beállítás a cross-origin kérések kezelésére szolgál. Ez akkor
+lehet fontos, ha a frontend és a backend eltérő domainről vagy portról
+fut.
+
+Az express.json() feldolgozza a JSON formátumú kérés törzsét. Ennek
+köszönhetően a Controllerben például a req.body.email vagy a
+req.body.customer_id formában elérhetjük az elküldött adatokat.
+
+Az express.static(‘public’) lehetővé teszi, hogy a szerver a public
+mappában található HTML-, CSS- és JavaScript-fájlokat közvetlenül
+kiszolgálja.
+
+Az express.urlencoded() a hagyományos URL-encoded űrlapadatok
+feldolgozására szolgál.
+
+Az app.use(‘/api’, routes) sor kapcsolja be a saját routerünket. Ez azt
+jelenti, hogy a routes.js fájlban megadott útvonalak elé automatikusan
+bekerül az /api előtag.
+
+A gyökér útvonalon, vagyis a sima perjel címen a szerver a login.html
+fájlt küldi vissza. Végül az app.listen(3000) elindítja a szervert a
+3000-es porton.
+
+Ezért tudjuk a projektet a http://localhost:3000 címen megnyitni.”
+
+Átvezetés: „Ha már fut a szerver, nézzük meg, mi történik egy konkrét
+kérésnél.”
+
+============================================================ 5. DIA – Mi
+történik egy API-hívásnál?
+============================================================
+
+„Vegyünk egy konkrét példát: az ügyfél új javítási igényt szeretne
+létrehozni.
+
+A böngésző egy POST kérést küld a /api/repairs címre. A kérés törzsében
+JSON formátumban elküldi például az ügyfél azonosítóját, a jármű
+azonosítóját, a szolgáltatás kategóriáját és a probléma leírását.
+
+A kérés először a Routes réteghez érkezik. A routes.js fájlban a POST
+/repairs útvonal a controller.createRepair függvényhez van rendelve.
+
+Ezután a Controller következik. A createRepair függvény kiolvassa az
+adatokat a req.body objektumból. Ellenőrzi, hogy az ügyfél- és
+járműazonosító pozitív egész szám-e, hogy a szolgáltatási kategória
+engedélyezett-e, és hogy a leírás megfelelő hosszúságú-e. Ha a
+felhasználó időpontot is megadott, akkor azt is ellenőrzi.
+
+Ha az adatok megfelelőek, a Controller meghívja a Model createRepair
+függvényét.
+
+A Model végzi az adatbázis-műveletet. Ellenőrzi a szükséges
+kapcsolatokat, majd létrehozza az új javítási rekordot a repairs
+táblában. Az új igény kezdeti állapota pending, vagyis jóváhagyásra vár.
+
+A Controller ezután lekéri az új javítás adatait, majd 201-es
+HTTP-státuszkóddal válaszol. A 201 Created azt jelenti, hogy sikeresen
+létrejött egy új erőforrás.
+
+A rétegek közötti különbség itt jól látható: a Routes csak továbbítja a
+kérést, a Controller validál és HTTP-választ készít, a Model pedig az
+adatbázissal dolgozik. Ezért nem kell például SQL-lekérdezéseket írnunk
+a Controllerben.”
+
+Átvezetés: „A következő kérdés az, hogy milyen adatokat tárolunk ehhez
+az adatbázisban.”
+
+============================================================ 6. DIA – A
+három központi adatbázistábla
+============================================================
+
+„A rendszer három fő táblára épül: users, vehicles és repairs.
+
+A users tábla tartalmazza az összes felhasználói fiókot. Nem külön
+táblában tároljuk az ügyfeleket, szerelőket és adminisztrátorokat, hanem
+egy közös táblában. A role mező jelöli, hogy az adott felhasználó
+customer, mechanic vagy admin szerepkörű. Itt tároljuk többek között a
+nevet, az emailcímet, a telefonszámot, a jelszó hashét és azt, hogy
+aktív-e a fiók.
+
+A vehicles tábla a járműveket tárolja. Minden járműhöz tartozik egy
+customer_id, amely a users tábla megfelelő felhasználójára mutat. A
+jármű adatai között szerepel a márka, a modell, az évjárat, az
+alvázszám, a rendszám, a motor típusa és a futásteljesítmény.
+
+A repairs tábla kapcsolja össze a javítási folyamat résztvevőit és
+adatait. Itt szerepel az ügyfél azonosítója, a jármű azonosítója,
+valamint a szerelő azonosítója. A mechanic_id kezdetben üres lehet, mert
+a javítási igényt először az ügyfél küldi be, és csak később rendel
+hozzá szerelőt az adminisztrátor.
+
+A repairs táblában tároljuk a szolgáltatás kategóriáját, az ügyfél
+leírását, a diagnózist, az elvégzett munkát, a státuszt, a költségeket
+és a különböző időpontokat.
+
+A parts_used mező JSON-adatot tárol. Ez lehetővé teszi, hogy egy
+javításhoz több felhasznált alkatrészt is rögzítsünk, például az
+alkatrész nevét, cikkszámát, mennyiségét és egységárát.
+
+A kapcsolatok alapján egy ügyfélhez több jármű is tartozhat, és egy
+járműhöz több javítási rekord kapcsolódhat. A javítás pedig egy
+ügyfélhez, egy járműhöz és – ha már ki lett jelölve – egy szerelőhöz
+kapcsolódik.
+
+A Model a mysql2/promise könyvtárat használja a MySQL eléréséhez. A
+lekérdezésekben kérdőjeles paraméterhelyőrzőket használunk, így az
+adatokat külön adjuk át az SQL-utasítástól.”
+
+Átvezetés: „Most nézzük meg, hogyan használják ezt a rendszert a
+különböző szerepkörök.”
+
+============================================================ 7. DIA –
+Ügyfél, admin és szerelő feladatai
+============================================================
+
+„A rendszer három fő szerepkört különböztet meg, és mindegyik más
+feladatokat végez.
+
+Az ügyfél regisztrálhat és bejelentkezhet, hozzáadhatja a saját
+járművét, lekérheti a járműveit, valamint új javítási igényt hozhat
+létre. A korábbi igényeit is meg tudja tekinteni. A lemondás azonban nem
+minden esetben engedélyezett: a jelenlegi szabályok szerint csak pending
+vagy confirmed állapotban mondhatja le a javítást.
+
+Az adminisztrátor kezeli a beérkező igényeket. Lekéri a függőben lévő
+javításokat, megtekinti az aktív szerelőket, és új szerelői fiókot is
+létrehozhat. Ha elfogad egy igényt, kiválasztja a szerelőt, és
+megadhatja a tervezett időpontot. Ekkor a javítás pending állapotból
+confirmed állapotba kerül. Az adminisztrátor el is utasíthatja a függő
+igényt.
+
+A szerelő csak a hozzá rendelt javításokat kezeli. Megtekintheti a
+munkákat, rögzítheti a diagnózist és az elvégzett munkát, hozzáadhatja a
+felhasznált alkatrészeket, majd frissítheti a javítás állapotát és
+végösszegét.
+
+A szerelői felületen a lezárt javítások az elmúlt 14 napból jelennek
+meg. Ez csak a megjelenítésre vonatkozó szűrés: a javítási rekord ettől
+még nem törlődik az adatbázisból.
+
+A folyamat tehát egymásra épül: az ügyfél igényt küld be, az
+adminisztrátor jóváhagyja és szerelőt rendel hozzá, a szerelő pedig
+elvégzi és dokumentálja a munkát.”
+
+Átvezetés: „Ahhoz, hogy ez a folyamat szabályosan működjön, a backend a
+javítások állapotváltásait is ellenőrzi.”
+
+============================================================ 8. DIA –
+Státuszok és tranzakciók
+============================================================
+
+„A javítások állapota nem változhat tetszőleges módon. A rendszer
+meghatározott státuszátmeneteket engedélyez.
+
+Amikor az ügyfél beküldi az igényt, annak állapota pending. Ez azt
+jelenti, hogy az adminisztrátor még nem döntött róla.
+
+Az admin jóváhagyásakor a státusz confirmed lesz, és a rendszer
+hozzárendel egy szerelőt.
+
+Amikor a szerelő elkezdi a munkát, az állapot in_progress lesz. Ha egy
+szükséges alkatrész még nem áll rendelkezésre, a javítás
+waiting_for_parts állapotba kerülhet. Amikor az alkatrész megérkezik, a
+szerelő visszaállíthatja in_progress állapotba.
+
+A munka befejezésekor a státusz completed lesz. Ehhez a backend
+megköveteli az elvégzett munka leírását és egy érvényes, nem negatív
+végösszeget. A nulla összeg is elfogadható.
+
+A pending állapotú igényt az adminisztrátor elutasíthatja, vagy az
+ügyfél lemondhatja. Az ügyfél confirmed állapotban is lemondhatja a
+javítást, de a már folyamatban lévő munkát a jelenlegi szabályok szerint
+nem.
+
+A Model a szerelői módosításoknál adatbázis-tranzakciót használ. Először
+elindítja a tranzakciót, majd a SELECT … FOR UPDATE segítségével zárolja
+az adott javítás sorát. Ezután ellenőrzi az aktuális státuszt és az
+engedélyezett következő állapotot, végrehajtja a módosítást, végül
+commitolja a tranzakciót.
+
+Ha hiba történik, rollback következik, vagyis az adatbázis visszavonja a
+tranzakcióban végzett módosításokat.
+
+A started_at mező az első in_progress állapotba lépéskor kap időpontot.
+A completed_at a befejezéskor kerül beállításra.
+
+A tranzakció azért fontos, mert így a több lépésből álló módosítások
+egységként kezelhetők, és kisebb az esélye annak, hogy az adatbázis
+ellentmondásos állapotba kerüljön.”
+
+Átvezetés: „A következő dián összefoglalom, milyen API-végpontokon
+keresztül érhetők el ezek a funkciók.”
+
+============================================================ 9. DIA – A
+legfontosabb REST API-végpontok
+============================================================
+
+„A backend funkcióit HTTP-végpontokon keresztül érjük el. Minden útvonal
+az /api előtag alatt található, mert az index.js ezen a címen
+regisztrálja a routert.
+
+A GET metódust adatok lekérésére használjuk. Ilyen például a GET
+/api/vehicles, amellyel egy ügyfél járműveit kérhetjük le.
+
+A POST metódust új adatok létrehozására használjuk. Ilyen a POST
+/api/registration a regisztrációhoz, a POST /api/login a
+bejelentkezéshez, a POST /api/vehicles új jármű rögzítéséhez és a POST
+/api/repairs új javítási igény létrehozásához.
+
+A PATCH részleges módosításra szolgál. A PATCH /api/repairs/:id/cancel
+egy javítás lemondását végzi el. A szerelő a PATCH
+/api/mechanic/repairs/:id végponton módosíthatja a javítás adatait és
+státuszát.
+
+Az adminisztrátor a GET /api/admin/repairs végponttal lekérheti a függő
+igényeket, a GET /api/admin/mechanics végponttal pedig az aktív
+szerelőket. Új szerelőt a POST /api/admin/mechanics útvonalon hozhat
+létre.
+
+A PATCH /api/admin/repairs/:id/assign jóváhagyja a javítási igényt és
+hozzárendeli a kiválasztott szerelőt. A PATCH
+/api/admin/repairs/:id/reject pedig elutasítja az igényt.
+
+Az URL-ben szereplő kettőspontos id egy útvonalparaméter. A kérdőjel
+után megadott customer_id vagy mechanic_id query paraméter. A POST és
+PATCH kérések adatai pedig jellemzően a req.body objektumban érkeznek.
+
+Ezek a végpontok biztosítják, hogy a frontend ne közvetlenül az
+adatbázissal kommunikáljon, hanem a backend szabályain keresztül érje el
+az adatokat.”
+
+Átvezetés: „Végül nézzük meg, milyen megoldások működnek jól a
+projektben, és melyek azok a területek, amelyeket még fejleszteni kell.”
+
+============================================================ 10. DIA –
+Értékelés és továbbfejlesztési lehetőségek
+============================================================
+
+„Összefoglalva, a projekt több olyan megoldást tartalmaz, amely fontos
+egy backend alkalmazásban.
+
+Az egyik ilyen a jelszavak kezelése. A rendszer nem egyszerű szövegként
+tárolja a jelszavakat, hanem bcrypt segítségével hash-eli őket. A
+regisztrációnál a bcrypt.hash készíti el a hash-t, bejelentkezéskor
+pedig a bcrypt.compare ellenőrzi a megadott jelszót.
+
+A másik fontos megoldás a paraméterezett SQL-lekérdezés. A kérdőjeles
+helyőrzőkkel külön adjuk át az adatokat, nem pedig közvetlenül fűzzük
+őket bele az SQL-szövegbe. Ez segít megelőzni az SQL injection típusú
+támadásokat.
+
+A Controller ellenőrzi a beérkező adatokat, a Model pedig ellenőrzi az
+üzleti szabályokat, például a javítások engedélyezett státuszváltásait.
+A szerelői módosítások tranzakcióban futnak, ami szintén fontos
+adatbiztonsági szempont.
+
+Ugyanakkor a projekt jelenlegi állapota inkább demonstrációs vagy
+prototípus jellegű. Nincs szerveroldali session- vagy tokenalapú
+hitelesítés. A felhasználói azonosítók a kliens kéréséből érkeznek,
+ezért egy felhasználó akár más azonosítóját is megpróbálhatja elküldeni.
+
+A MySQL-kapcsolat adatai jelenleg közvetlenül a model.js fájlban vannak
+megadva. A README említ .env.example fájlt, de a vizsgált index.js nem
+tölti be a dotenv konfigurációt. A vizsgált verzióban SMTP-alapú
+emailértesítés sincs bekötve.
+
+A következő fejlesztési lépések ezért a szerveroldali hitelesítés
+bevezetése, a szerepkörök biztonságos ellenőrzése, az adatbázis- és
+egyéb titkos konfigurációs adatok környezeti változókba helyezése,
+valamint a naplózás és az értesítések továbbfejlesztése lehetnének.
+
+A projekt legfontosabb erőssége, hogy a Routes, Controller és Model
+felosztás jól elkülöníti a felelősségi köröket, és egy valós
+autószerviz-folyamatot modellez.
+
+Köszönöm a figyelmet!”
+
+============================================================ GYORS
+SEGÉDLET – HA KÉRDÉST KAPSZ
+============================================================
+
+Mi a backend? „A backend a szerveroldali rész, amely feldolgozza a
+kéréseket, végrehajtja az üzleti logikát, és kommunikál az
+adatbázissal.”
+
+Mi az Express? „A Node.js webes keretrendszere, amellyel HTTP-szervert,
+útvonalakat és middleware-eket hozhatunk létre.”
+
+Mi a Route? „A Route összeköti a HTTP-metódust és az URL-t a megfelelő
+Controller-függvénnyel.”
+
+Mi a Controller? „A Controller feldolgozza a HTTP-kérést, ellenőrzi a
+bemeneti adatokat, meghívja a Modelt, majd HTTP-választ küld.”
+
+Mi a Model? „A Model felel az adatbázis-elérésért és az adatokkal
+kapcsolatos műveletekért.”
+
+Miért használunk async/await-et? „Mert az adatbázis-műveletek
+aszinkronok. Az await megvárja a Promise eredményét, így a kód
+könnyebben olvasható.”
+
+Mi a middleware? „Olyan függvény, amely a kérés feldolgozásának egy
+köztes lépésében fut le. Például a JSON body feldolgozását végzi.”
+
+Mi a bcrypt? „Jelszóhash-elő könyvtár. A jelszót nem sima szövegként
+tároljuk, hanem hash formájában, és bejelentkezéskor összehasonlítjuk a
+megadott jelszó hash-ellenőrzését.”
+
+Miért használunk kérdőjeles SQL-paramétereket? „Az SQL-utasítást és a
+felhasználói adatokat külön adjuk át, így biztonságosabb a lekérdezés,
+és csökkentjük az SQL injection kockázatát.”
+
+Mi a tranzakció? „Több adatbázis-műveletet egyetlen egységként kezel.
+Siker esetén commit, hiba esetén rollback történik.”
+
+Mit csinál a FOR UPDATE? „A tranzakción belül zárolja a lekérdezett
+sort, hogy a módosítás ideje alatt más tranzakció ne tudja ugyanazt a
+sort párhuzamosan ellentmondásosan módosítani.”
+
+Mi a különbség a GET, POST és PATCH között? „A GET adatot kér le, a POST
+új erőforrást hoz létre vagy műveletet indít, a PATCH pedig egy meglévő
+erőforrás egy részét módosítja.”
+
+Miért pending az új javítás? „Mert az ügyfél igénye először
+adminisztrátori jóváhagyásra vár. A jóváhagyás és szerelő-hozzárendelés
+után lesz confirmed.”
+
+Miért kell a szerelőnek mechanic_id? „A rendszer ezzel azonosítja, hogy
+melyik szerelőhöz tartozik a javítás. A Model ellenőrzi, hogy a javítás
+valóban ehhez a szerelőhöz van-e rendelve.”
+
+A 14 nap után törlődik a befejezett javítás? „Nem. A szerelői lista csak
+az elmúlt 14 napban befejezett javításokat jeleníti meg. Az
+adatbázisrekord megmarad.”
+
+Biztonságos-e éles használatra? „A jelenlegi verzió még nem. Nincs
+szerveroldali token vagy session alapú hitelesítés, ezért az azonosítók
+hamisíthatók. Éles használat előtt ezt javítani kell.”
+
+Miért MVC-szerű és nem teljes MVC? „Mert a Model, Controller és Route
+logikai szerepe elkülönül, de a View nem egy szerveroldali MVC
+template-rendszer, hanem külön statikus HTML-, CSS- és
+JavaScript-felület.”
+
+============================================================ ELŐADÁSI
+TANÁCS ============================================================
+
+-   Ne próbáld minden mondatot szó szerint bemagolni. Értsd meg, miért
+    következik egyik réteg a másikból.
+-   A legfontosabb gondolat: Route továbbít, Controller ellenőriz és
+    válaszol, Model adatbázist kezel.
+-   Ha elakadsz, térj vissza a konkrét példához: az ügyfél POST
+    /api/repairs kérést küld, a Controller validál, a Model ment, a
+    szerver pedig 201-es választ ad.
+-   A biztonsági korlátokat ne próbáld eltitkolni. Mondd el, hogy ez a
+    jelenlegi prototípus állapota, és nevezd meg a szükséges
+    fejlesztéseket.
