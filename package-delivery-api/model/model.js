@@ -7,6 +7,12 @@ const kapcsolat=mysql.createPool({
     database: process.env.DB_NAME
 })
 
+function generateTracingNumber(customer_id){
+    let date=new Date(Date.now())
+    let trackingNumber=`PKG-${date.getFullYear()}${date.getMonth()+1}${date.getDate()}-${customer_id}${date.getHours() + date.getMinutes()}${date.getSeconds() + date.getMilliseconds()}`
+    return trackingNumber
+}
+
 module.exports = {
     customers: async () =>{
         const [customers] = await kapcsolat.query(`
@@ -126,5 +132,40 @@ module.exports = {
             ORDER BY d.created_at ASC
         `, [id]);
         return updates;
+    },
+    postPackage: async (customer_id, destination)=>{
+        let trackingNumber=generateTracingNumber(customer_id)
+
+        const [customer] = await kapcsolat.query(`
+            SELECT customers.id FROM customers WHERE customers.id = ?
+        `,[customer_id])
+
+        if (customer.length != 1) {
+            const error = new Error("Customer can not be found!");
+            error.statusCode = 404;
+            throw error;
+        }
+
+        const [insert] = await kapcsolat.query(`
+            INSERT INTO packages
+                (customer_id, tracking_number, destination, status)
+            VALUES
+                (?, ?, ?, 'registered')  
+        `,[customer_id, trackingNumber, destination])
+
+        await kapcsolat.query(`
+            INSERT INTO delivery_updates
+                (package_id, status, description)
+            VALUES
+                (?, 'registered', 'Package successfully registered.')
+        `,[insert.insertId])
+
+        return{
+            id: insert.insertId,
+            customer_id,
+            tracking_number: trackingNumber,
+            destination,
+            status: "registered"
+        }
     }
 }

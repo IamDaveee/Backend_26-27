@@ -8,5 +8,6 @@ router.post("/customers", controller.postCustomers)
 router.get("/packages",controller.getPackages)
 router.get("/packages/:id",controller.getPackagesId)
 router.get("/packages/:id/updates",controller.getPackageUpdates)
+router.post("/packages", controller.postPackage)
 
 module.exports=router

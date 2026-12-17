@@ -29,22 +29,22 @@ exports.getCustomersId = async (req, res) => {
         if (!Number.isInteger(id) || id <= 0) {
             return res.status(400).json({
                 error: "Invalid customer ID"
-            });
+            })
         }
         const customer = await model.customerId(id);
         if (!customer) {
             return res.status(404).json({
                 error: "Customer not found"
-            });
+            })
         }
         return res.status(200).json({ customer });
     } catch (error) {
         console.error(error);
         return res.status(500).json({
             error: "Internal server error"
-        });
+        })
     }
-};
+}
 
 exports.postCustomers = async (req, res) => {
     const { full_name, email, phone } = req.body;
@@ -53,13 +53,13 @@ exports.postCustomers = async (req, res) => {
         if (validationError) {
             return res.status(400).json({
                 error: validationError
-            });
+            })
         }
         const user = await model.postCustomer(full_name, email, phone);
         return res.status(201).json({
             message: "Customer created successfully",
             user
-        });
+        })
     } catch (error) {
         console.error(error);
         return res.status(error.statusCode || 500).json({
@@ -90,29 +90,29 @@ exports.getPackages = async (req, res) => {
         console.error(error);
         res.status(500).json({
             error: "Internal server error"
-        });
+        })
     }
-};
+}
 exports.getPackagesId = async (req,res)=>{
     try {
         const id = Number(req.params.id);
         if (!Number.isInteger(id) || id <= 0) {
             return res.status(400).json({
                 error: "Invalid package ID"
-            });
+            })
         }
         const package = await model.packageId(id);
         if (!package) {
             return res.status(404).json({
                 error: "Package not found"
-            });
+            })
         }
         return res.status(200).json({ package });
     } catch (error) {
         console.error(error);
         return res.status(500).json({
             error: "Internal server error"
-        });
+        })
     }
 }
 exports.getPackageUpdates = async (req, res) => {
@@ -131,6 +131,36 @@ exports.getPackageUpdates = async (req, res) => {
             error: error.statusCode
                 ? error.message
                 : "Internal server error"
-        });
+        })
     }
-};
+}
+exports.postPackage = async (req,res)=>{
+    try {
+        const customer_id=Number(req.body.customer_id)
+        const destination=req.body.destination
+        if (!Number.isInteger(customer_id) || customer_id<=0) {
+            return res.status(400).json({
+                error: "Invalid Customer ID"
+            })
+        }
+
+        if (typeof destination !== "string" || destination.trim().length === 0 || destination.trim().length > 255) {
+            return res.status(400).json({
+                error: "Invalid destination"
+            });
+        }
+
+        const package = await model.postPackage(customer_id, destination)
+        return res.status(201).json({
+            message: "Package added sucessfully",
+            package
+        })
+    } catch (error) {
+        console.error(error);
+        return res.status(error.statusCode || 500).json({
+            error: error.statusCode
+                ? error.message
+                : "Internal server error"
+        })
+    }
+}
