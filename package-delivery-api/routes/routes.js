@@ -9,5 +9,6 @@ router.get("/packages",controller.getPackages)
 router.get("/packages/:id",controller.getPackagesId)
 router.get("/packages/:id/updates",controller.getPackageUpdates)
 router.post("/packages", controller.postPackage)
+router.patch("/packages/:id/status", controller.updatePackageStatus)
 
 module.exports=router

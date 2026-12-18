@@ -19,6 +19,14 @@ function validateCustomer(full_name, email, phone) {
     return null;
 }
 
+const allowedTransitions = {
+    registered: ["processing", "cancelled"],
+    processing: ["in_transit", "cancelled"],
+    in_transit: ["delivered", "cancelled"],
+    delivered: [],
+    cancelled: []
+}
+
 exports.getCustomers = async (req,res)=>{
     const customers = await model.customers()
     res.status(200).json({customers})
@@ -154,6 +162,57 @@ exports.postPackage = async (req,res)=>{
         return res.status(201).json({
             message: "Package added sucessfully",
             package
+        })
+    } catch (error) {
+        console.error(error);
+        return res.status(error.statusCode || 500).json({
+            error: error.statusCode
+                ? error.message
+                : "Internal server error"
+        })
+    }
+}
+
+exports.updatePackageStatus = async (req,res)=>{
+    try {
+        const packageId = Number(req.params.id)
+        const {status, description} = req.body
+
+        if (!Number.isInteger(packageId) || packageId<=0) {
+            return res.status(400).json({
+                error: "Invalid Package ID"
+            })
+        }
+        if (typeof description !== "string" || description.trim().length === 0 || description.trim().length > 255) {
+            return res.status(400).json({
+                error: "Invalid description"
+            });
+        }
+
+        if (!Object.keys(allowedTransitions).includes(status)) {
+            return res.status(400).json({
+                error: "Invalid package status"
+            });
+        }
+
+        const packageData = await model.packageId(packageId)
+        if (!packageData) {
+            return res.status(404).json({
+                error: "Package not found"
+            })
+        }
+        const currentStatus=packageData.status
+
+        if (!allowedTransitions[currentStatus].includes(status)) {
+            return res.status(409).json({
+                error: `Cannot change from ${currentStatus} to ${status}`
+            })
+        }
+
+        const updatePackage = await model.updatePackageStatus(packageId, status, description)
+        return res.status(200).json({
+            message: "Package status updated sucefully",
+            package: updatePackage
         })
     } catch (error) {
         console.error(error);

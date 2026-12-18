@@ -26,34 +26,33 @@ module.exports = {
             SELECT id, full_name, email, phone
             FROM customers
             WHERE id = ?
-        `, [id]);
+        `, [id])
         return customer.length > 0 ? customer[0] : null;
     },
     
     postCustomer: async (full_name, email, phone) => {
         const [customer] = await kapcsolat.query(
-            `SELECT id FROM customers WHERE email = ?`,
-            [email]
-        );
+            `SELECT id FROM customers WHERE email = ?
+        `, [email])
     
         if (customer.length > 0) {
-            const error = new Error("Email is already registered");
-            error.statusCode = 409;
-            throw error;
+            const error = new Error("Email is already registered")
+            error.statusCode = 409
+            throw error
         }
     
         const [insert] = await kapcsolat.query(
             `INSERT INTO customers (full_name, email, phone)
-             VALUES (?, ?, ?)`,
-            [full_name, email, phone]
-        );
+             VALUES (?, ?, ?)
+        `, [full_name, email, phone]
+        )
     
         return {
             id: insert.insertId,
             full_name,
             email,
             phone
-        };
+        }
     },
     packages: async () => {
         const [packages]=await kapcsolat.query(`
@@ -67,9 +66,9 @@ module.exports = {
             FROM packages
             JOIN customers ON packages.customer_id = customers.id
             WHERE packages.status = ?
-        `, [status]);
+        `, [status])
     
-        return packages;
+        return packages
     },
     packagesByCustomer: async (customerId) => {
         const [packages] = await kapcsolat.query(`
@@ -77,9 +76,9 @@ module.exports = {
             FROM packages
             JOIN customers ON packages.customer_id = customers.id
             WHERE packages.customer_id = ?
-        `, [customerId]);
+        `, [customerId])
     
-        return packages;
+        return packages
     },
     searchPackages: async (search) => {
         const [packages] = await kapcsolat.query(`
@@ -88,9 +87,9 @@ module.exports = {
             JOIN customers ON packages.customer_id = customers.id
             WHERE packages.tracking_number LIKE ?
             OR packages.destination LIKE ?
-        `, [`%${search}%`, `%${search}%`]);
+        `, [`%${search}%`, `%${search}%`])
     
-        return packages;
+        return packages
     },
     packageId: async (id) => {
         const [packages] = await kapcsolat.query(`
@@ -107,20 +106,20 @@ module.exports = {
             FROM packages
             JOIN customers ON packages.customer_id = customers.id
             WHERE packages.id = ?
-        `, [id]);
+        `, [id])
     
         return packages.length > 0 ? packages[0] : null;
     },
     packageUpdates: async (id) => {
         const [packageExists] = await kapcsolat.query(
-            `SELECT id FROM packages WHERE id = ?`,
-            [id]
-        );
+            `SELECT id FROM packages WHERE id = ?`
+        , [id])
         if (packageExists.length === 0) {
             const error = new Error("Package doesn't exist");
-            error.statusCode = 404;
-            throw error;
+            error.statusCode = 404
+            throw error
         }
+
         const [updates] = await kapcsolat.query(`
             SELECT
                 d.status,
@@ -130,20 +129,20 @@ module.exports = {
             JOIN packages p ON p.id = d.package_id
             WHERE p.id = ?
             ORDER BY d.created_at ASC
-        `, [id]);
-        return updates;
+        `, [id])
+        return updates
     },
     postPackage: async (customer_id, destination)=>{
         let trackingNumber=generateTracingNumber(customer_id)
 
         const [customer] = await kapcsolat.query(`
             SELECT customers.id FROM customers WHERE customers.id = ?
-        `,[customer_id])
+        `, [customer_id])
 
         if (customer.length != 1) {
             const error = new Error("Customer can not be found!");
-            error.statusCode = 404;
-            throw error;
+            error.statusCode = 404
+            throw error
         }
 
         const [insert] = await kapcsolat.query(`
@@ -151,14 +150,14 @@ module.exports = {
                 (customer_id, tracking_number, destination, status)
             VALUES
                 (?, ?, ?, 'registered')  
-        `,[customer_id, trackingNumber, destination])
+        `, [customer_id, trackingNumber, destination])
 
         await kapcsolat.query(`
             INSERT INTO delivery_updates
                 (package_id, status, description)
             VALUES
                 (?, 'registered', 'Package successfully registered.')
-        `,[insert.insertId])
+        `, [insert.insertId])
 
         return{
             id: insert.insertId,
@@ -166,6 +165,40 @@ module.exports = {
             tracking_number: trackingNumber,
             destination,
             status: "registered"
+        }
+    },
+    updatePackageStatus: async (package_id, newState, description)=>{
+        const [deliveryUpdate] = await kapcsolat.query(`
+            INSERT INTO delivery_updates
+                (package_id, status, description)
+            VALUES
+                (?,?,?)    
+        `, [package_id, newState, description])
+
+        if (!deliveryUpdate.insertId) {
+            const error=Error("Failed to insert delivery update!")
+            error.statusCode = 500
+            throw error
+        }
+
+        const [updatePackage] = await kapcsolat.query(`
+            UPDATE packages SET packages.status = ? WHERE packages.id = ? 
+        `, [newState, package_id])
+
+        if (updatePackage.affectedRows != 1) {
+            const error = Error("Failed to update package delivery state!")
+            error.statusCode = 500
+
+            await kapcsolat.query(`
+                DELETE FROM delivery_updates WHERE delivery_updates.id = ?
+            `, [deliveryUpdate.insertId])
+
+            throw error
+        }
+
+        return{
+            id: package_id,
+            status: newState
         }
     }
 }
