@@ -83,15 +83,38 @@ exports.LoginUser = async (req, res) => {
 
         const user = await model.loginUser(email.trim().toLowerCase(), password);
 
-        return res.status(200).json({
-            message: "Login successful!",
-            user: {
+        //generate session
+        req.session.regenerate((error) => {
+            if (error) {
+                console.error("Session regeneration error:", error);
+        
+                return res.status(500).json({
+                    error: "Unable to create session."
+                });
+            }
+        
+            req.session.user = {
                 id: user.id,
                 full_name: user.full_name,
                 email: user.email,
                 phone: user.phone,
                 role: user.role
-            }
+            };
+        
+            return req.session.save((saveError) => {
+                if (saveError) {
+                    console.error("Session save error:", saveError);
+        
+                    return res.status(500).json({
+                        error: "Unable to save session."
+                    });
+                }
+        
+                return res.status(200).json({
+                    message: "Login successful!",
+                    user: req.session.user
+                });
+            });
         });
     } catch (e) {
         console.error("Login error:", e);
@@ -103,10 +126,10 @@ exports.LoginUser = async (req, res) => {
 
 exports.getCustomerVehicles = async (req, res) => {
     try {
-        const customerId = Number(req.query.customer_id);
+        const customerId = req.session.user.id;
 
         if (!validId(customerId)) {
-            return res.status(400).json({ error: "A valid customer_id is required." });
+            return res.status(400).json({ error: "Invalid customer session." });
         }
 
         const vehicles = await model.getCustomerVehicles(customerId);
@@ -120,7 +143,6 @@ exports.getCustomerVehicles = async (req, res) => {
 exports.createVehicle = async (req, res) => {
     try {
         const {
-            customer_id,
             brand,
             model: vehicleModel,
             year,
@@ -130,10 +152,10 @@ exports.createVehicle = async (req, res) => {
             mileage
         } = req.body;
 
-        const customerId = Number(customer_id);
+        const customerId = req.session.user.id;
 
         if (!validId(customerId)) {
-            return res.status(400).json({ error: "A valid customer_id is required." });
+            return res.status(400).json({ error: "Invalid customer session." });
         }
 
         if (!brand || !vehicleModel || !vin) {
@@ -201,19 +223,18 @@ exports.createVehicle = async (req, res) => {
 exports.createRepair = async (req, res) => {
     try {
         const {
-            customer_id,
             vehicle_id,
             service_category,
             customer_description,
             scheduled_at
         } = req.body;
 
-        const customerId = Number(customer_id);
+        const customerId = req.session.user.id;
         const vehicleId = Number(vehicle_id);
 
         if (!validId(customerId) || !validId(vehicleId)) {
             return res.status(400).json({
-                error: "Valid customer_id and vehicle_id are required."
+                error: "A valid session and vehicle_id are required."
             });
         }
 
@@ -277,10 +298,10 @@ exports.createRepair = async (req, res) => {
 
 exports.getCustomerRepairs = async (req, res) => {
     try {
-        const customerId = Number(req.query.customer_id);
+        const customerId = req.session.user.id;
 
         if (!validId(customerId)) {
-            return res.status(400).json({ error: "A valid customer_id is required." });
+            return res.status(400).json({ error: "Invalid customer session." });
         }
 
         const repairs = await model.getCustomerRepairs(customerId);
@@ -296,11 +317,11 @@ exports.getCustomerRepairs = async (req, res) => {
 exports.getCustomerRepairById = async (req, res) => {
     try {
         const repairId = Number(req.params.id);
-        const customerId = Number(req.query.customer_id);
+        const customerId = req.session.user.id;
 
         if (!validId(repairId) || !validId(customerId)) {
             return res.status(400).json({
-                error: "Valid repair and customer IDs are required."
+                error: "Invalid repair ID or customer session."
             });
         }
 
@@ -320,11 +341,11 @@ exports.getCustomerRepairById = async (req, res) => {
 exports.cancelRepair = async (req, res) => {
     try {
         const repairId = Number(req.params.id);
-        const customerId = Number(req.body.customer_id);
+        const customerId = req.session.user.id;
 
         if (!validId(repairId) || !validId(customerId)) {
             return res.status(400).json({
-                error: "Valid repair and customer IDs are required."
+                error: "Invalid repair ID or customer session."
             });
         }
 
@@ -352,10 +373,10 @@ exports.cancelRepair = async (req, res) => {
 // Mechanic endpoints.
 exports.getMechanicRepairs = async (req, res) => {
     try {
-        const mechanicId = Number(req.query.mechanic_id);
+        const mechanicId = req.session.user.id;
 
         if (!validId(mechanicId)) {
-            return res.status(400).json({ error: "A valid mechanic_id is required." });
+            return res.status(400).json({ error: "Invalid mechanic session." });
         }
 
         const result = await model.getMechanicRepairs(mechanicId);
@@ -371,11 +392,11 @@ exports.getMechanicRepairs = async (req, res) => {
 exports.getMechanicRepairById = async (req, res) => {
     try {
         const repairId = Number(req.params.id);
-        const mechanicId = Number(req.query.mechanic_id);
+        const mechanicId = req.session.user.id;
 
         if (!validId(repairId) || !validId(mechanicId)) {
             return res.status(400).json({
-                error: "Valid repair and mechanic IDs are required."
+                error: "Invalid repair ID or mechanic session."
             });
         }
 
@@ -397,7 +418,7 @@ exports.getMechanicRepairById = async (req, res) => {
 exports.updateMechanicRepair = async (req, res) => {
     try {
         const repairId = Number(req.params.id);
-        const mechanicId = Number(req.body.mechanic_id);
+        const mechanicId = req.session.user.id;
         const {
             diagnosis,
             work_performed,
@@ -408,7 +429,7 @@ exports.updateMechanicRepair = async (req, res) => {
 
         if (!validId(repairId) || !validId(mechanicId)) {
             return res.status(400).json({
-                error: "Valid repair and mechanic IDs are required."
+                error: "Invalid repair ID or mechanic session."
             });
         }
 
@@ -500,10 +521,10 @@ exports.updateMechanicRepair = async (req, res) => {
 // Admin endpoints for approving and assigning customer requests.
 exports.getAdminRepairs = async (req, res) => {
     try {
-        const adminId = Number(req.query.admin_id);
+        const adminId = req.session.user.id;
 
         if (!validId(adminId)) {
-            return res.status(400).json({ error: "A valid admin_id is required." });
+            return res.status(400).json({ error: "Invalid administrator session." });
         }
 
         const repairs = await model.getAdminRepairs(adminId);
@@ -518,12 +539,12 @@ exports.getAdminRepairs = async (req, res) => {
 
 exports.createMechanic = async (req, res) => {
     try {
-        const { admin_id, full_name, email, phone, password } = req.body;
-        const adminId = Number(admin_id);
+        const { full_name, email, phone, password } = req.body;
+        const adminId = req.session.user.id;
 
         if (!validId(adminId)) {
             return res.status(400).json({
-                error: "A valid admin_id is required."
+                error: "Invalid administrator session."
             });
         }
 
@@ -582,10 +603,10 @@ exports.createMechanic = async (req, res) => {
 
 exports.getAdminMechanics = async (req, res) => {
     try {
-        const adminId = Number(req.query.admin_id);
+        const adminId = req.session.user.id;
 
         if (!validId(adminId)) {
-            return res.status(400).json({ error: "A valid admin_id is required." });
+            return res.status(400).json({ error: "Invalid administrator session." });
         }
 
         const mechanics = await model.getAdminMechanics(adminId);
@@ -601,7 +622,7 @@ exports.getAdminMechanics = async (req, res) => {
 exports.assignRepair = async (req, res) => {
     try {
         const repairId = Number(req.params.id);
-        const adminId = Number(req.body.admin_id);
+        const adminId = req.session.user.id;
         const mechanicId = Number(req.body.mechanic_id);
         let scheduledAt = req.body.scheduled_at || null;
 
@@ -614,7 +635,7 @@ exports.assignRepair = async (req, res) => {
 
         if (!validId(repairId) || !validId(adminId) || !validId(mechanicId)) {
             return res.status(400).json({
-                error: "Valid repair, admin and mechanic IDs are required."
+                error: "Valid repair ID and mechanic ID are required."
             });
         }
 
@@ -634,11 +655,11 @@ exports.assignRepair = async (req, res) => {
 exports.rejectRepair = async (req, res) => {
     try {
         const repairId = Number(req.params.id);
-        const adminId = Number(req.body.admin_id);
+        const adminId = req.session.user.id;
 
         if (!validId(repairId) || !validId(adminId)) {
             return res.status(400).json({
-                error: "Valid repair and admin IDs are required."
+                error: "Invalid repair ID or administrator session."
             });
         }
 
@@ -659,4 +680,32 @@ exports.rejectRepair = async (req, res) => {
             error: e.message || "Unable to reject repair."
         });
     }
+};
+exports.getCurrentUser = async (req, res) => {
+    if (!req.session.user) {
+        return res.status(401).json({
+            error: "You are not logged in."
+        });
+    }
+
+    return res.status(200).json({
+        user: req.session.user
+    });
+};
+exports.logoutUser = (req, res) => {
+    req.session.destroy((error) => {
+        if (error) {
+            console.error("Logout error:", error);
+
+            return res.status(500).json({
+                error: "Unable to log out."
+            });
+        }
+
+        res.clearCookie("wrenchdesk.sid");
+
+        return res.status(200).json({
+            message: "Logged out successfully."
+        });
+    });
 };

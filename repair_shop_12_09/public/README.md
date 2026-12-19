@@ -19,6 +19,6 @@ This integrated version uses `fetch()` to call the Express API. Open the pages t
 Open the folder with VS Code Live Server and load `login.html`, `mechanic.html` or `customer.html`.
 
 ## Important
-Login and page data are connected to the backend. The prototype still stores user details in localStorage and does not provide secure token/session authentication.
+Login and page data are connected to the backend. Authentication uses an HTTP-only session cookie managed by Express. The browser does not store the user identity in localStorage.
 
 When the backend is ready, connect the pages to it in a separate integration layer or replace the demo data handlers. Keep backend authentication, authorization, validation and database operations on the server.

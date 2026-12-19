@@ -1,12 +1,5 @@
-const mysql = require("mysql2/promise");
 const bcrypt = require("bcrypt");
-
-const kapcsolat = mysql.createPool({
-    host: "localhost",
-    user: "root",
-    password: "",
-    database: "repair_shop"
-});
+const kapcsolat = require("../config/database");
 
 const serviceCategories = [
     "engine",

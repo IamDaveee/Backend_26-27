@@ -3,15 +3,36 @@
  * Lists pending customer requests and allows an administrator to approve,
  * assign a mechanic, or reject a request.
  */
-(() => {
-    const user = JSON.parse(localStorage.getItem("user") || "null");
+(async () => {
+    async function getCurrentUser() {
+        try {
+            const response = await fetch("/api/me", {
+                credentials: "same-origin"
+            });
 
-    if (!user || user.role !== "admin") {
-        window.location.href = "/login.html";
-        return;
+            if (!response.ok) {
+                window.location.href = "/login.html";
+                return null;
+            }
+
+            const data = await response.json();
+
+            if (!data.user || data.user.role !== "admin") {
+                window.location.href = "/login.html";
+                return null;
+            }
+
+            return data.user;
+        } catch (error) {
+            console.error("Session check failed:", error);
+            window.location.href = "/login.html";
+            return null;
+        }
     }
 
-    const adminId = user.id;
+    const user = await getCurrentUser();
+    if (!user) return;
+
     const tableBody = document.getElementById("requestTableBody");
     const mechanicTableBody = document.getElementById("mechanicTableBody");
     const mechanicForm = document.getElementById("mechanicForm");
@@ -61,6 +82,7 @@
     async function apiRequest(url, options = {}) {
         const response = await fetch(url, {
             ...options,
+            credentials: "same-origin",
             headers: {
                 "Content-Type": "application/json",
                 ...(options.headers || {})
@@ -152,8 +174,8 @@
             '<tr><td colspan="7" class="empty-cell">Loading requests...</td></tr>';
 
         const [requestData, mechanicData] = await Promise.all([
-            apiRequest(`/api/admin/repairs?admin_id=${adminId}`),
-            apiRequest(`/api/admin/mechanics?admin_id=${adminId}`)
+            apiRequest("/api/admin/repairs"),
+            apiRequest("/api/admin/mechanics")
         ]);
 
         requests = Array.isArray(requestData.repairs) ? requestData.repairs : [];
@@ -179,7 +201,6 @@
             const data = await apiRequest("/api/admin/mechanics", {
                 method: "POST",
                 body: JSON.stringify({
-                    admin_id: adminId,
                     ...mechanicData
                 })
             });
@@ -221,8 +242,7 @@
                 const data = await apiRequest(`/api/admin/repairs/${repairId}/assign`, {
                     method: "PATCH",
                     body: JSON.stringify({
-                        admin_id: adminId,
-                        mechanic_id: mechanicId,
+                            mechanic_id: mechanicId,
                         scheduled_at: scheduledAt || null
                     })
                 });
@@ -248,7 +268,7 @@
             try {
                 const data = await apiRequest(`/api/admin/repairs/${repairId}/reject`, {
                     method: "PATCH",
-                    body: JSON.stringify({ admin_id: adminId })
+                    body: JSON.stringify({})
                 });
 
                 showToast(data.message || "Repair request rejected.");
@@ -274,8 +294,12 @@
     });
 
     document.querySelectorAll("[data-logout]").forEach(button => {
-        button.addEventListener("click", () => {
-            localStorage.removeItem("user");
+        button.addEventListener("click", async () => {
+            try {
+                await apiRequest("/api/logout", { method: "POST" });
+            } catch (error) {
+                console.error("Logout error:", error);
+            }
             window.location.href = "/login.html";
         });
     });

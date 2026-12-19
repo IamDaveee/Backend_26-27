@@ -1,17 +1,38 @@
 /*
  * Mechanic dashboard.
  * Loads assigned repairs from the Express API and saves repair updates to MySQL.
- * The mechanic ID is read from localStorage for this prototype.
+ * The mechanic identity is loaded from the server-side Express session.
  */
-(() => {
-    const user = JSON.parse(localStorage.getItem("user") || "null");
+(async () => {
+    async function getCurrentUser() {
+        try {
+            const response = await fetch("/api/me", {
+                credentials: "same-origin"
+            });
 
-    if (!user || user.role !== "mechanic") {
-        window.location.href = "/login.html";
-        return;
+            if (!response.ok) {
+                window.location.href = "/login.html";
+                return null;
+            }
+
+            const data = await response.json();
+
+            if (!data.user || data.user.role !== "mechanic") {
+                window.location.href = "/login.html";
+                return null;
+            }
+
+            return data.user;
+        } catch (error) {
+            console.error("Session check failed:", error);
+            window.location.href = "/login.html";
+            return null;
+        }
     }
 
-    const mechanicId = user.id;
+    const user = await getCurrentUser();
+    if (!user) return;
+
     let repairs = [];
     let completed = [];
     let activeRepair = null;
@@ -74,6 +95,7 @@
     async function apiRequest(url, options = {}) {
         const response = await fetch(url, {
             ...options,
+            credentials: "same-origin",
             headers: {
                 "Content-Type": "application/json",
                 ...(options.headers || {})
@@ -167,7 +189,7 @@
 
     async function loadRepairs() {
         body.innerHTML = '<tr><td colspan="5" class="empty-cell">Loading assigned repairs...</td></tr>';
-        const data = await apiRequest(`/api/mechanic/repairs?mechanic_id=${mechanicId}`);
+        const data = await apiRequest("/api/mechanic/repairs");
 
         // The API returns { repairs: [...], completed: [...] }.
         // Keep the page defensive in case the server returns an unexpected shape.
@@ -348,7 +370,6 @@
             const data = await apiRequest(`/api/mechanic/repairs/${activeRepair.id}`, {
                 method: "PATCH",
                 body: JSON.stringify({
-                    mechanic_id: mechanicId,
                     diagnosis: document.getElementById("diagnosis").value.trim(),
                     work_performed: workPerformed,
                     parts_used: parts,
@@ -369,8 +390,12 @@
     });
 
     document.querySelectorAll("[data-logout]").forEach(button => {
-        button.addEventListener("click", () => {
-            localStorage.removeItem("user");
+        button.addEventListener("click", async () => {
+            try {
+                await apiRequest("/api/logout", { method: "POST" });
+            } catch (error) {
+                console.error("Logout error:", error);
+            }
             window.location.href = "/login.html";
         });
     });

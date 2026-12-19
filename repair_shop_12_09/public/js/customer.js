@@ -1,17 +1,39 @@
 /*
  * Customer portal.
  * Loads the customer's vehicles and reservations from the Express API.
- * The current prototype uses localStorage for the customer ID (not secure authentication).
+ * The customer identity is loaded from the server-side Express session.
  */
-(() => {
-    const user = JSON.parse(localStorage.getItem("user") || "null");
+(async () => {
+    async function getCurrentUser() {
+        try {
+            const response = await fetch("/api/me", {
+                credentials: "same-origin"
+            });
 
-    if (!user || user.role !== "customer") {
-        window.location.href = "/login.html";
-        return;
+            if (!response.ok) {
+                window.location.href = "/login.html";
+                return null;
+            }
+
+            const data = await response.json();
+
+            if (!data.user || data.user.role !== "customer") {
+                window.location.href = "/login.html";
+                return null;
+            }
+
+            return data.user;
+        } catch (error) {
+            console.error("Session check failed:", error);
+            window.location.href = "/login.html";
+            return null;
+        }
     }
 
-    const form = document.getElementById("bookingForm");
+    const user = await getCurrentUser();
+    if (!user) return;
+
+const form = document.getElementById("bookingForm");
     const message = document.getElementById("bookingMessage");
     const list = document.getElementById("customerBookings");
     const toast = document.getElementById("toast");
@@ -20,7 +42,6 @@
     const vehicleFields = document.getElementById("vehicleFields");
     const submitButton = document.getElementById("bookingSubmit");
 
-    const customerId = user.id;
     let vehicles = [];
     let bookings = [];
 
@@ -63,6 +84,7 @@
     async function apiRequest(url, options = {}) {
         const response = await fetch(url, {
             ...options,
+            credentials: "same-origin",
             headers: {
                 "Content-Type": "application/json",
                 ...(options.headers || {})
@@ -129,21 +151,20 @@
     }
 
     async function loadVehicles() {
-        const data = await apiRequest(`/api/vehicles?customer_id=${customerId}`);
+        const data = await apiRequest("/api/vehicles");
         vehicles = data.vehicles || [];
         renderVehicles();
     }
 
     async function loadBookings() {
         list.innerHTML = '<div class="empty-state">Loading your reservations...</div>';
-        const data = await apiRequest(`/api/repairs?customer_id=${customerId}`);
+        const data = await apiRequest("/api/repairs");
         bookings = data.repairs || [];
         renderBookings();
     }
 
     async function saveNewVehicle() {
         const vehicle = {
-            customer_id: customerId,
             brand: document.getElementById("brand").value.trim(),
             model: document.getElementById("model").value.trim(),
             year: document.getElementById("year").value,
@@ -206,8 +227,7 @@
             const data = await apiRequest("/api/repairs", {
                 method: "POST",
                 body: JSON.stringify({
-                    customer_id: customerId,
-                    vehicle_id: vehicleId,
+                            vehicle_id: vehicleId,
                     service_category: serviceCategory,
                     customer_description: description,
                     scheduled_at: `${date}T${time}`
@@ -248,9 +268,7 @@
 
             const data = await apiRequest(`/api/repairs/${repairId}/cancel`, {
                 method: "PATCH",
-                body: JSON.stringify({
-                    customer_id: customerId
-                })
+                body: JSON.stringify({})
             });
 
             showToast(data.message || "Reservation cancelled.");
@@ -273,8 +291,12 @@
     });
 
     document.querySelectorAll("[data-logout]").forEach(button => {
-        button.addEventListener("click", () => {
-            localStorage.removeItem("user");
+        button.addEventListener("click", async () => {
+            try {
+                await apiRequest("/api/logout", { method: "POST" });
+            } catch (error) {
+                console.error("Logout error:", error);
+            }
             window.location.href = "/login.html";
         });
     });

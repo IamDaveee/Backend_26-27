@@ -1,7 +1,7 @@
 /*
  * Login page.
  * Sends credentials to the backend and redirects according to the returned role.
- * This prototype stores basic user details in localStorage (no sessions or tokens).
+ * The server creates a session and the browser stores its HTTP-only cookie.
  */
 (() => {
     const form = document.getElementById("loginForm");
@@ -23,33 +23,25 @@
         try {
             const response = await fetch("/api/login", {
                 method: "POST",
+                credentials: "same-origin",
                 headers: {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify(formData)
             });
-
+            
             const data = await response.json();
-
+            
             if (!response.ok) {
-                message.textContent = data.error || "Login failed.";
-                message.className = "form-message error";
-                return;
+                throw new Error(data.error || "Login failed.");
             }
-
-            // Store only public user details, never the password or password hash.
-            localStorage.setItem("user", JSON.stringify(data.user));
-
+            
             if (data.user.role === "customer") {
                 window.location.href = "/customer.html";
             } else if (data.user.role === "mechanic") {
                 window.location.href = "/mechanic.html";
             } else if (data.user.role === "admin") {
                 window.location.href = "/admin.html";
-            } else {
-                message.textContent = "Unknown user role.";
-                message.className = "form-message error";
-                localStorage.removeItem("user");
             }
         } catch (error) {
             console.error("Login error:", error);

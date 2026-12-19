@@ -38,7 +38,7 @@ The frontend and API share one origin, so no CORS configuration is needed.
 
 The login endpoint is `POST /api/login`. On success, the frontend stores only the returned public user object in localStorage and redirects customers to `customer.html` and mechanics to `mechanic.html`.
 
-There are no sessions or tokens in this prototype, as requested.
+Authentication uses server-side Express sessions. See `README-ENV-SETUP.md` for environment and security configuration.
 
 ## Customer endpoints
 
@@ -174,6 +174,6 @@ Mechanic 4 (Peter Kovacs) has assigned repairs in the seed data, including a rec
 
 ## Important security limitation
 
-This project intentionally uses no sessions or tokens. The user object and IDs are stored in localStorage and are sent in request parameters/bodies. Anyone can edit localStorage or submit a different ID manually. The backend checks roles and assignment relationships against MySQL, but without an authenticated identity those IDs can still be spoofed.
+The current version uses server-side Express sessions. Dashboard scripts retrieve the authenticated user from `/api/me`; the backend derives the acting user ID from the session rather than trusting IDs supplied by the browser. See `README-ENV-SETUP.md` for setup and remaining production hardening.
 
 This is a development/demo implementation only. Do not expose it to the public or use it with real customer data until proper server-side authentication and authorization are added.
